@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanchit Keep</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #fff;
+    }
+
+    /* Top Bar */
+    .header {
+        background: #fbbc04;
+        padding: 15px 20px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #000;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* Main Container */
+    .container {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    /* Notes  */
+    .note {
+        background: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        position: relative;
+        white-space: pre-wrap;
+        min-height: 80px;
+        font-size: 15px;
+    }
+
+    /* Delete button */
+    .delete {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: #ff5252;
+        color: white;
+        border: none;
+        padding: 5px 8px;
+        font-size: 12px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    /* Add Button */
+    .add-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        background: #fbbc04;
+        color: #000;
+        font-size: 30px;
+        border: none;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    /* Popup */
+    .popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        width: 300px;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .popup textarea {
+        width: 100%;
+        height: 120px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        resize: none;
+    }
+
+    .popup button {
+        padding: 10px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .save-btn {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .close-btn {
+        background: #e1e1e1;
+    }
+</style>
+</head>
+<body>
+
+<div class="header">Sanchit Keep</div>
+
+<div class="container" id="notesContainer"></div>
+
+<button class="add-btn" id="addBtn">+</button>
+
+<!-- Popup -->
+<div class="popup" id="popup">
+    <textarea id="noteInput" placeholder="Enter note..."></textarea>
+    <button class="save-btn" id="saveNote">Save</button>
+    <button class="close-btn" id="closePopup">Close</button>
+</div>
+
+<script>
+    let notes = JSON.parse(localStorage.getItem("keepNotes") || "[]");
+
+    const notesContainer = document.getElementById("notesContainer");
+    const addBtn = document.getElementById("addBtn");
+    const popup = document.getElementById("popup");
+    const saveBtn = document.getElementById("saveNote");
+    const closeBtn = document.getElementById("closePopup");
+    const noteInput = document.getElementById("noteInput");
+
+    function showNotes() {
+        notesContainer.innerHTML = "";
+        notes.forEach((note, index) => {
+            const div = document.createElement("div");
+            div.className = "note";
+            div.textContent = note;
+
+            const del = document.createElement("button");
+            del.textContent = "Delete";
+            del.className = "delete";
+            del.onclick = () => deleteNote(index);
+
+            div.appendChild(del);
+            notesContainer.appendChild(div);
+        });
+    }
+
+    function deleteNote(index) {
+        notes.splice(index, 1);
+        localStorage.setItem("keepNotes", JSON.stringify(notes));
+        showNotes();
+    }
+
+    addBtn.onclick = () => popup.style.display = "flex";
+    closeBtn.onclick = () => popup.style.display = "none";
+
+    saveBtn.onclick = () => {
+        const value = noteInput.value.trim();
+        if (value !== "") {
+            notes.push(value);
+            localStorage.setItem("keepNotes", JSON.stringify(notes));
+            showNotes();
+        }
+        noteInput.value = "";
+        popup.style.display = "none";
+    };
+
+    showNotes();
+</script>
+
+</body>
+</html>
